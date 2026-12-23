@@ -1,0 +1,81 @@
+@if (dispute.hasValue()) {
+  @let current = dispute.value();
+  <header>
+    <h1 daPageHeading i18n>Your case {{ current.reference }}</h1>
+    <da-case-status-badge [status]="current.status" />
+  </header>
+
+  <da-notice [tone]="current.invoiceStatus === 'payable' ? 'warning' : 'positive'">
+    {{ invoiceMessage(current) }}
+  </da-notice>
+
+  <section class="panel" aria-labelledby="summary-heading">
+    <h2 id="summary-heading" i18n>What you reported</h2>
+    <dl>
+      <div>
+        <dt i18n>Item</dt>
+        <dd i18n>{{ current.itemName }} from {{ current.merchantName }}</dd>
+      </div>
+      <div>
+        <dt i18n>Order</dt>
+        <dd>{{ current.orderNumber }}</dd>
+      </div>
+      <div>
+        <dt i18n>Disputed amount</dt>
+        <dd>{{ current.claimedCents | euro }}</dd>
+      </div>
+      @if (current.dueAt) {
+        <div>
+          <dt>{{ dueLabel(current) }}</dt>
+          <dd>{{ current.dueAt | date: 'longDate' }}</dd>
+        </div>
+      }
+    </dl>
+    <p class="muted" i18n>Keep the link to this page. It is the only way back to your case.</p>
+  </section>
+
+  @if (current.messages.length) {
+    <section class="panel" aria-labelledby="messages-heading">
+      <h2 id="messages-heading" i18n>Messages from us</h2>
+      @for (message of current.messages; track message.sentAt) {
+        <article>
+          <p class="muted">{{ message.sentAt | date: 'short' }}</p>
+          <p class="message" lang="en">{{ message.text }}</p>
+        </article>
+      }
+    </section>
+  }
+
+  <section class="panel" aria-labelledby="files-heading">
+    <h2 id="files-heading" i18n>Your files</h2>
+    @if (current.documents.length) {
+      <ul>
+        @for (document of current.documents; track document.id) {
+          <li>
+            {{ document.filename }} <span class="muted">{{ document.sizeBytes | fileSize }}</span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="muted" i18n>You haven't added any proof yet.</p>
+    }
+    @if (canUpload(current)) {
+      <da-document-upload
+        label="Add files"
+        i18n-label
+        [uploading]="uploading()"
+        (upload)="uploadDocuments($event)"
+      />
+    }
+    @if (uploadError(); as message) {
+      <da-notice tone="negative">{{ message }}</da-notice>
+    }
+    <p role="status">{{ uploadMessage() }}</p>
+  </section>
+} @else if (loadError()) {
+  <h1 daPageHeading i18n>We can't show this case</h1>
+  <da-notice tone="negative">{{ loadError() }}</da-notice>
+  <p><a routerLink="/report" i18n>Report a problem with an order</a></p>
+} @else {
+  <p role="status" i18n>Loading your case…</p>
+}

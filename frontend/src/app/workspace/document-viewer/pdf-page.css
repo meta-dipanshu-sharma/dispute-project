@@ -1,0 +1,69 @@
+da-pdf-page {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.pdf-sheet {
+  max-block-size: 60vh;
+  overflow: auto;
+  /* Keeps the width the same, so a scroll bar never makes the page draw again. */
+  scrollbar-gutter: stable;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  /* Paper stays white in dark mode, as the PDF expects. */
+  background: #ffffff;
+}
+
+/* As tall as the whole page, because the text is placed in percent of it. */
+.pdf-paper {
+  position: relative;
+}
+
+.pdf-sheet canvas {
+  display: block;
+  inline-size: 100%;
+}
+
+/* Invisible text exactly on top of the drawn text. The PDF library sets the variables. */
+.pdf-text {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  text-size-adjust: none;
+  transform-origin: 0 0;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+
+.pdf-text :is(span, br) {
+  position: absolute;
+  color: transparent;
+  cursor: text;
+  transform-origin: 0% 0%;
+  white-space: pre;
+}
+
+.pdf-text > :not(.markedContent),
+.pdf-text .markedContent span:not(.markedContent) {
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.pdf-text .pdf-quote {
+  border-radius: 0.15em;
+  background: rgb(255 196 0 / 40%);
+  outline: 2px solid #a86400;
+}
+
+.pdf-pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}

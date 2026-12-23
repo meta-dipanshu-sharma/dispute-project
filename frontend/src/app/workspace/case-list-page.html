@@ -1,0 +1,178 @@
+<header>
+  <h1 daPageHeading i18n>Case workspace</h1>
+  <nav aria-label="Open or closed cases" i18n-aria-label>
+    <a
+      routerLink="."
+      [queryParams]="{ show: null, sort: null, page: null }"
+      queryParamsHandling="merge"
+      [attr.aria-current]="showsClosed() ? null : 'true'"
+      i18n
+      >Open</a
+    >
+    <a
+      routerLink="."
+      [queryParams]="{ show: 'closed', sort: null, page: null }"
+      queryParamsHandling="merge"
+      [attr.aria-current]="showsClosed() ? 'true' : null"
+      i18n
+      >Closed</a
+    >
+  </nav>
+</header>
+
+<search class="toolbar">
+  <div class="field">
+    <label for="case-search" i18n>Search</label>
+    <input
+      #searchInput
+      id="case-search"
+      class="control"
+      type="search"
+      autocomplete="off"
+      placeholder="Case, customer, item or shop"
+      i18n-placeholder
+      [value]="searchText()"
+      (input)="searchText.set(searchInput.value)"
+    />
+  </div>
+  <div class="field">
+    <label for="merchant" i18n>Shop</label>
+    <select
+      #merchantSelect
+      id="merchant"
+      class="control"
+      (change)="filterByMerchant(merchantSelect.value)"
+    >
+      <option value="" i18n>All shops</option>
+      @for (name of merchants(); track name) {
+        <option [value]="name" [selected]="name === merchant()">{{ name }}</option>
+      }
+    </select>
+  </div>
+  <!-- Narrow screens show cards without column headers, so sorting moves here. -->
+  <div class="field narrow-only">
+    <label for="sort" i18n>Sort by</label>
+    <select #sortSelect id="sort" class="control" (change)="sortBy(sortSelect.value)">
+      @for (column of columns(); track column.key) {
+        <option [value]="column.key" [selected]="column.key === sortValue()" i18n>
+          {{ column.label }}, ascending
+        </option>
+        <option [value]="'-' + column.key" [selected]="'-' + column.key === sortValue()" i18n>
+          {{ column.label }}, descending
+        </option>
+      }
+    </select>
+  </div>
+</search>
+
+@if (loadError()) {
+  <da-notice tone="negative">{{ loadError() }}</da-notice>
+} @else if (cases.isLoading()) {
+  <p role="status" i18n>Loading cases…</p>
+} @else {
+  <p class="muted" role="status">{{ summary() }}</p>
+  @if (view().rows.length) {
+    <div class="table-wrapper" tabindex="0" role="region" aria-label="Cases" i18n-aria-label>
+      <table>
+        <thead>
+          <tr>
+            @for (column of columns(); track column.key) {
+              <th
+                scope="col"
+                [class.amount]="column.key === 'amount'"
+                [attr.aria-sort]="
+                  order().key === column.key
+                    ? order().descending
+                      ? 'descending'
+                      : 'ascending'
+                    : null
+                "
+              >
+                <button
+                  type="button"
+                  aria-description="Sortable"
+                  i18n-aria-description
+                  (click)="toggleSort(column.key)"
+                >
+                  {{ column.label }}<span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>
+            }
+            <th scope="col" i18n>Return</th>
+            <th scope="col" i18n>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of view().rows; track row.id) {
+            <tr>
+              <th scope="row">
+                <a [routerLink]="[row.id]">{{ row.reference }}</a>
+              </th>
+              <td data-label="Customer" i18n-data-label>{{ row.customerName }}</td>
+              <td data-label="Amount" i18n-data-label class="amount">
+                {{ row.claimedCents | euro }}
+              </td>
+              <td data-label="Opened" i18n-data-label>{{ row.openedAt | date: 'mediumDate' }}</td>
+              @if (!showsClosed()) {
+                <td data-label="Deadline" i18n-data-label>
+                  @if (row.dueAt) {
+                    <da-deadline [dueAt]="row.dueAt" />
+                  }
+                </td>
+              }
+              <td data-label="Return" i18n-data-label>
+                {{ row.itemName }} <span class="muted">{{ row.merchantName }}</span>
+              </td>
+              <td data-label="Status" i18n-data-label>
+                <da-case-status-badge [status]="row.status" />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (view().pageCount > 1) {
+      <nav class="pages" aria-label="Pages of cases" i18n-aria-label>
+        @if (view().page > 1) {
+          <a
+            daButton
+            variant="quiet"
+            routerLink="."
+            [queryParams]="{ page: view().page === 2 ? null : view().page - 1 }"
+            queryParamsHandling="merge"
+            i18n
+            >Previous</a
+          >
+        }
+        <span i18n>Page {{ view().page }} of {{ view().pageCount }}</span>
+        @if (view().page < view().pageCount) {
+          <a
+            daButton
+            variant="quiet"
+            routerLink="."
+            [queryParams]="{ page: view().page + 1 }"
+            queryParamsHandling="merge"
+            i18n
+            >Next</a
+          >
+        }
+      </nav>
+    }
+  } @else if (isFiltered()) {
+    <div class="panel">
+      <h2 i18n>No cases match</h2>
+      <p i18n>Try other words or another shop.</p>
+      <button type="button" daButton variant="quiet" (click)="clearFilters()" i18n>
+        Clear search and shop
+      </button>
+    </div>
+  } @else {
+    <div class="panel">
+      <h2>{{ emptyMessage() }}</h2>
+      @if (!showsClosed()) {
+        <p i18n><a routerLink="/report">Report a problem as a customer</a> to create one.</p>
+      }
+    </div>
+  }
+}

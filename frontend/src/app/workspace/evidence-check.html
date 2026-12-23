@@ -1,0 +1,102 @@
+<section class="panel" aria-labelledby="evidence-heading">
+  <header>
+    <h2 id="evidence-heading" i18n>Evidence check</h2>
+    @if (engine(); as name) {
+      <da-badge>{{ name }}</da-badge>
+    }
+  </header>
+
+  <p class="visually-hidden" role="status">{{ announcement() }}</p>
+
+  @if (live.failure(); as message) {
+    <da-notice tone="negative">{{ message }}</da-notice>
+  } @else if (live.cancelled()) {
+    <da-notice i18n
+      >You cancelled the check. You can still read the documents and decide.</da-notice
+    >
+  }
+
+  @if (rows().length) {
+    <ul class="findings">
+      @for (row of rows(); track row.requirement) {
+        <li [class.waiting]="row.state === 'waiting'">
+          <div class="finding-title">
+            <h3>{{ requirements[row.requirement] }}</h3>
+            @if (row.finding; as finding) {
+              <da-badge [tone]="statuses[finding.status].tone">
+                {{ statuses[finding.status].label }}
+              </da-badge>
+            } @else if (row.state === 'checking') {
+              <span class="checking"
+                ><da-spinner /><ng-container i18n>Checking…</ng-container></span
+              >
+            } @else {
+              <span class="muted" i18n>Waiting</span>
+            }
+          </div>
+          @if (row.finding; as finding) {
+            <p lang="en">{{ finding.explanation }}</p>
+            @if (finding.citation; as citation) {
+              <p class="citation">
+                <q>{{ citation.quote }}</q>
+                <button
+                  type="button"
+                  class="source"
+                  (click)="documents.openCitation(citation, $event.currentTarget)"
+                  i18n
+                >
+                  Show in {{ citation.filename }}, page {{ citation.page }}
+                </button>
+              </p>
+            }
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  @if (result()?.unreadFilenames?.length) {
+    <da-notice tone="warning" i18n>
+      These files couldn't be read automatically, so check them yourself:
+      {{ result()?.unreadFilenames?.join(', ') }}
+    </da-notice>
+  }
+
+  @if (suggestion(); as current) {
+    <div class="suggestion">
+      <h3 i18n>Suggestion: {{ outcomes[current.outcome] }}</h3>
+      <p lang="en">{{ current.rationale }}</p>
+      <details>
+        <summary i18n>Policy rules used</summary>
+        <dl lang="en">
+          @for (rule of current.policyRules; track rule.id) {
+            <div>
+              <dt>{{ rule.id }}</dt>
+              <dd>{{ rule.text }}</dd>
+            </div>
+          }
+        </dl>
+      </details>
+    </div>
+  }
+
+  @if (live.progress(); as progress) {
+    @if (progress.suggestion) {
+      <div class="draft">
+        <h3><da-spinner /><ng-container i18n>Writing a draft reply</ng-container></h3>
+        <p lang="en">{{ progress.draft }}</p>
+      </div>
+    }
+    <button type="button" daButton variant="quiet" (click)="live.cancel()" i18n>
+      Cancel the check
+    </button>
+  } @else if (store.isOpen()) {
+    <button type="button" daButton variant="quiet" (click)="live.start()">
+      @if (result()) {
+        <span i18n>Check again</span>
+      } @else {
+        <span i18n>Check the evidence</span>
+      }
+    </button>
+  }
+</section>

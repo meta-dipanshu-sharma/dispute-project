@@ -1,0 +1,116 @@
+<div class="intro">
+  <h1 daPageHeading i18n>Returned something, but still being billed?</h1>
+  <p class="muted" i18n>
+    Tell us what happened. We pause the invoice right away, so you don't need to pay while we check.
+  </p>
+</div>
+
+<div class="layout">
+  <form class="panel" [formRoot]="reportForm" aria-label="Report a problem" i18n-aria-label>
+    <div class="pair">
+      <div class="field">
+        <label for="order-number" i18n>Order number</label>
+        <input
+          id="order-number"
+          daControl
+          autocapitalize="characters"
+          autocomplete="off"
+          spellcheck="false"
+          [formField]="reportForm.orderNumber"
+        />
+        <da-control-errors id="order-number-error" [field]="reportForm.orderNumber" />
+      </div>
+
+      <div class="field">
+        <label for="email" i18n>Email address</label>
+        <input
+          id="email"
+          type="email"
+          daControl
+          autocomplete="email"
+          [formField]="reportForm.email"
+        />
+        <da-control-errors id="email-error" [field]="reportForm.email" />
+      </div>
+
+      <div class="field">
+        <label for="amount" i18n>Amount still billed, in euros</label>
+        <input
+          id="amount"
+          inputmode="decimal"
+          daControl
+          autocomplete="off"
+          [formField]="reportForm.amount"
+        />
+        <da-control-errors id="amount-error" [field]="reportForm.amount" />
+      </div>
+
+      <div class="field">
+        <label for="returned-on" i18n>Date you sent it back</label>
+        <input
+          id="returned-on"
+          type="date"
+          daControl
+          [attr.max]="today"
+          [formField]="reportForm.returnedOn"
+        />
+        <da-control-errors id="returned-on-error" [field]="reportForm.returnedOn" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="description" i18n>What happened?</label>
+      <textarea
+        id="description"
+        rows="4"
+        daControl
+        hint="description-hint"
+        [formField]="reportForm.description"
+      ></textarea>
+      <p id="description-hint" class="field-hint" i18n>
+        For example, how you sent the item back and what the merchant told you.
+      </p>
+      <da-control-errors id="description-error" [field]="reportForm.description" />
+    </div>
+
+    <div class="field" role="group" aria-labelledby="proof-label">
+      <span id="proof-label" class="field-label" i18n>Proof of your return (optional)</span>
+      <p class="field-hint" i18n>A parcel receipt or tracking confirmation speeds things up.</p>
+      <da-file-picker label="Choose files" i18n-label [formField]="reportForm.files" />
+    </div>
+
+    @if (sendError(); as message) {
+      <da-notice tone="negative">{{ message }}</da-notice>
+    }
+
+    <da-submit-button
+      [form]="reportForm"
+      label="Report problem and pause invoice"
+      i18n-label
+      busyLabel="Sending…"
+      i18n-busyLabel
+    />
+  </form>
+
+  <aside class="panel" aria-labelledby="demo-heading">
+    <h2 id="demo-heading" i18n>Try it with a demo order</h2>
+    <p class="muted" i18n>These orders are made up. Pick one to fill in the form.</p>
+    @if (demoOrders.error()) {
+      <da-notice tone="negative" i18n
+        >The demo orders didn't load. Is the backend running?</da-notice
+      >
+    } @else {
+      <ul>
+        @for (order of demoOrders.value(); track order.orderNumber) {
+          <li>
+            <button type="button" class="demo-order" (click)="fillIn(order)">
+              <strong>{{ order.itemName }}</strong>
+              <span>{{ order.orderNumber }} · {{ order.totalCents | euro }}</span>
+              <span class="muted">{{ order.merchantName }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </aside>
+</div>

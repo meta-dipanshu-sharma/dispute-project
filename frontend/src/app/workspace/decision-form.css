@@ -1,0 +1,52 @@
+form,
+fieldset {
+  display: grid;
+  gap: var(--space-4);
+}
+
+fieldset {
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  border-color: var(--color-brand);
+  box-shadow: inset 0 0 0 1px var(--color-brand);
+}
+
+.choice input {
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+  margin: 0.15rem 0 0;
+}
+
+.choice > span {
+  display: grid;
+}
+
+.choice-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+da-notice [daButton] {
+  margin-block-start: var(--space-2);
+}
+
+button[type='submit'] {
+  justify-self: start;
+}

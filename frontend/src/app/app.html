@@ -1,0 +1,31 @@
+<a class="skip-link" href="#main" (click)="main.focus(); $event.preventDefault()" i18n>
+  Skip to main content
+</a>
+
+<header class="site-header">
+  <a class="brand" routerLink="/">Resolve</a>
+  <nav aria-label="Main" i18n-aria-label>
+    <a routerLink="/report" routerLinkActive="active" ariaCurrentWhenActive="page" i18n>
+      Report a problem
+    </a>
+    <a routerLink="/cases" routerLinkActive="active" ariaCurrentWhenActive="page" i18n>
+      Case workspace
+    </a>
+  </nav>
+  <button
+    type="button"
+    class="language"
+    [attr.lang]="otherLanguage.code"
+    (click)="switchLanguage()"
+  >
+    {{ otherLanguage.name }}
+  </button>
+</header>
+
+<main #main id="main" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="site-footer" i18n>
+  A portfolio demo with made-up orders, people and policies. No real payments are involved.
+</footer>

@@ -1,0 +1,69 @@
+<section class="panel" aria-labelledby="decision-heading">
+  <h2 id="decision-heading" i18n>Your decision</h2>
+
+  <form [formRoot]="decisionForm" aria-labelledby="decision-heading">
+    <fieldset aria-describedby="outcome-error">
+      <legend class="visually-hidden" i18n>Decision</legend>
+      @for (choice of choices; track choice.outcome) {
+        <label class="choice">
+          <input type="radio" [value]="choice.outcome" [formField]="decisionForm.outcome" />
+          <span>
+            <span class="choice-title">
+              {{ labels[choice.outcome] }}
+              @if (choice.outcome === draft().suggestedOutcome) {
+                <da-badge i18n>Suggested</da-badge>
+              }
+            </span>
+            <span class="muted">{{ choice.effect }}</span>
+          </span>
+        </label>
+      }
+      <da-control-errors id="outcome-error" [field]="decisionForm.outcome" />
+    </fieldset>
+
+    @if (newerDraftExists()) {
+      <da-notice tone="warning">
+        <p role="status" i18n>The evidence changed after you edited this reply.</p>
+        <button type="button" daButton variant="quiet" (click)="useNewerDraft()" i18n>
+          Replace my text with the new draft
+        </button>
+      </da-notice>
+    }
+
+    <div class="field">
+      <label for="reply" i18n>Reply to the customer</label>
+      <textarea
+        id="reply"
+        rows="14"
+        daControl
+        hint="reply-hint"
+        [formField]="decisionForm.reply"
+      ></textarea>
+      <p id="reply-hint" class="field-hint" i18n>
+        Drafted from the evidence check. Read it and edit it before you send it.
+      </p>
+      <da-control-errors id="reply-error" [field]="decisionForm.reply" />
+    </div>
+
+    @if (changedDraft(); as draft) {
+      <details #changes (toggle)="showsChanges.set(changes.open)">
+        <summary i18n>Compare with the assistant's draft</summary>
+        @if (showsChanges()) {
+          <da-draft-comparison [draft]="draft" [reply]="decisionForm.reply().value()" />
+        }
+      </details>
+    }
+
+    @if (sendError(); as message) {
+      <da-notice tone="negative">{{ message }}</da-notice>
+    }
+
+    <da-submit-button
+      [form]="decisionForm"
+      label="Send reply and save decision"
+      i18n-label
+      busyLabel="Sending…"
+      i18n-busyLabel
+    />
+  </form>
+</section>

@@ -1,0 +1,101 @@
+header,
+.finding-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.findings {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.findings li {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-4);
+  border-block-start: 1px solid var(--color-line);
+}
+
+.citation {
+  display: grid;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+q {
+  font-style: italic;
+}
+
+.suggestion {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-surface-muted);
+}
+
+summary {
+  cursor: pointer;
+}
+
+dl {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+}
+
+dl div {
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
+}
+
+.source {
+  justify-self: start;
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  color: var(--color-brand);
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.waiting h3 {
+  color: var(--color-text-muted);
+}
+
+.checking,
+.draft h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.draft {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.draft p {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+[daButton] {
+  justify-self: start;
+}

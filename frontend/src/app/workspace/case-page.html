@@ -1,0 +1,77 @@
+<p><a routerLink="/cases" i18n>All cases</a></p>
+
+@if (store.case(); as current) {
+  <header>
+    <h1 daPageHeading i18n>{{ current.itemName }}, returned but still billed</h1>
+    <p class="meta">
+      <span>{{ current.reference }}</span>
+      <da-case-status-badge [status]="current.status" />
+      @if (current.dueAt) {
+        <da-deadline [dueAt]="current.dueAt" />
+      }
+    </p>
+  </header>
+
+  @if (store.loadError(); as message) {
+    <da-notice tone="negative" i18n>This page may be out of date. {{ message }}</da-notice>
+  }
+
+  <div class="layout">
+    <div class="column">
+      <section class="panel" aria-labelledby="claim-heading">
+        <h2 id="claim-heading" i18n>What {{ current.customerName }} reported</h2>
+        <blockquote>{{ current.description }}</blockquote>
+        <dl>
+          <div>
+            <dt i18n>Disputed</dt>
+            <dd i18n>{{ current.claimedCents | euro }} of {{ current.orderTotalCents | euro }}</dd>
+          </div>
+          <div>
+            <dt i18n>Invoice</dt>
+            <dd>{{ invoiceLabel() }}</dd>
+          </div>
+          <div>
+            <dt i18n>Merchant</dt>
+            <dd>{{ current.merchantName }}</dd>
+          </div>
+          <div>
+            <dt i18n>Order</dt>
+            <dd>{{ current.orderNumber }}, {{ current.orderedOn | date: 'mediumDate' }}</dd>
+          </div>
+          <div>
+            <dt i18n>Sent back</dt>
+            <dd>{{ current.returnedOn | date: 'mediumDate' }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <da-evidence-check />
+      <da-case-documents />
+    </div>
+
+    <div class="column">
+      @if (documents.document()) {
+        <!-- The PDF library is large, so it loads only when someone opens a document. -->
+        @defer {
+          <da-document-viewer />
+        } @loading {
+          <p role="status" i18n>Loading the document…</p>
+        } @error {
+          <da-notice tone="negative" i18n>The document viewer didn't load. Try again.</da-notice>
+        }
+      }
+      @if (store.isOpen()) {
+        <da-decision-form />
+      }
+      @if (current.decisions.length) {
+        <da-decision-history [decisions]="current.decisions" />
+      }
+      <da-audit-log [events]="current.events" />
+    </div>
+  </div>
+} @else if (store.loadError()) {
+  <h1 daPageHeading i18n>We can't show this case</h1>
+  <da-notice tone="negative">{{ store.loadError() }}</da-notice>
+} @else {
+  <p role="status" i18n>Loading the case…</p>
+}

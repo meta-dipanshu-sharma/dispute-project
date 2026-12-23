@@ -1,0 +1,39 @@
+header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+h2 {
+  overflow-wrap: anywhere;
+}
+
+h2:focus {
+  outline: none;
+}
+
+.quote {
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+pre {
+  max-block-size: 60vh;
+  margin: 0;
+  padding: var(--space-4);
+  overflow: auto;
+  border-radius: var(--radius);
+  background: var(--color-surface-muted);
+  font: inherit;
+  white-space: pre-wrap;
+}
+
+mark:empty {
+  display: none;
+}
+
+img {
+  max-inline-size: 100%;
+  border-radius: var(--radius);
+}

@@ -1,0 +1,42 @@
+<div
+  class="drop-zone"
+  [class.dragging]="dragging()"
+  (dragover)="allowDrop($event)"
+  (dragleave)="dragging.set(false)"
+  (drop)="addDroppedFiles($event)"
+>
+  <input
+    #fileInput
+    class="visually-hidden"
+    type="file"
+    multiple
+    [id]="id"
+    [accept]="accept"
+    [disabled]="disabled()"
+    [attr.aria-describedby]="describedBy()"
+    [attr.aria-invalid]="problem() !== null"
+    (change)="addChosenFiles(fileInput)"
+  />
+  <label daButton variant="quiet" [for]="id">{{ label() }}</label>
+  <p class="field-hint" [id]="id + '-hint'" i18n>
+    Or drop files here. PDF, PNG, JPEG or text, up to {{ maxFiles }} files of 5 MB each.
+  </p>
+</div>
+
+@if (value().length) {
+  <ul aria-label="Chosen files" i18n-aria-label>
+    @for (file of value(); track file) {
+      <li>
+        <span class="name">{{ file.name }}</span>
+        <span class="muted">{{ file.size | fileSize }}</span>
+        <button type="button" [disabled]="disabled()" (click)="remove(file)">
+          <ng-container i18n
+            >Remove<span class="visually-hidden"> {{ file.name }}</span></ng-container
+          >
+        </button>
+      </li>
+    }
+  </ul>
+}
+
+<p class="problem" role="alert" [id]="id + '-problem'">{{ problem() }}</p>

@@ -1,0 +1,36 @@
+/* Design tokens. Components use these names and never raw colors. */
+:root {
+  color-scheme: light dark;
+
+  --color-canvas: light-dark(#f4f6f5, #111716);
+  --color-surface: light-dark(#ffffff, #1a2221);
+  --color-surface-muted: light-dark(#edf1f0, #232d2b);
+  --color-text: light-dark(#17211f, #e8eeec);
+  --color-text-muted: light-dark(#52605d, #a7b5b1);
+  --color-line: light-dark(#d5dddb, #34413e);
+  --color-control-line: light-dark(#6f7d7a, #82918d);
+
+  --color-brand: light-dark(#0f5c56, #7fd1c7);
+  --color-brand-strong: light-dark(#0a4641, #a5e3db);
+  --color-on-brand: light-dark(#ffffff, #0c2623);
+
+  --color-positive: light-dark(#17633a, #8ad9a8);
+  --color-positive-surface: light-dark(#e2f3e8, #17352a);
+  --color-warning: light-dark(#7a4a00, #f0c274);
+  --color-warning-surface: light-dark(#fdf0d8, #3a2d14);
+  --color-negative: light-dark(#a12622, #ffaaa3);
+  --color-negative-surface: light-dark(#fce8e6, #43201e);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius: 0.625rem;
+  --font: 'Avenir Next', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+
+  accent-color: var(--color-brand);
+}

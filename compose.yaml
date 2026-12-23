@@ -1,0 +1,30 @@
+# Start the app: docker compose up --build
+# Then open http://localhost:8080
+name: resolve
+
+services:
+  frontend:
+    build: ./frontend
+    ports: ["127.0.0.1:8080:80"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  api:
+    build: ./backend
+    # Optional: the key and address of an AI model. See backend/.env.example.
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      RESOLVE_DATABASE_URL: sqlite:////data/resolve.db
+    volumes: ["data:/data"]
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://localhost:8000/api/health')"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  data:

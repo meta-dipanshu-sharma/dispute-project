@@ -1,0 +1,42 @@
+[project]
+name = "resolve-backend"
+version = "0.1.0"
+description = "API for the Resolve dispute assistant"
+requires-python = ">=3.13"
+dependencies = [
+  "alembic>=1.20,<2",
+  "fastapi>=0.168,<1",
+  "openai>=3.76,<4",
+  "pydantic-settings>=2.16,<3",
+  "pypdf>=7.4,<8",
+  "python-multipart>=0.0.37",
+  "sqlalchemy>=2.1.10,<2.2",
+  "uvicorn[standard]>=0.58,<1",
+]
+
+[project.optional-dependencies]
+dev = ["httpx>=0.29", "mypy>=2.5", "pytest>=9.2", "reportlab>=5.2", "ruff>=0.17"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.File", "fastapi.Form"]
+
+[tool.mypy]
+strict = true
+packages = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

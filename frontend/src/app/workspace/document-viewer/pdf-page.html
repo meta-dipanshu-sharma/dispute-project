@@ -1,0 +1,44 @@
+@if (pdf.error() || drawingFailed()) {
+  <da-notice tone="negative" i18n>This PDF can't be shown.</da-notice>
+}
+@if (quoteStatus() === 'not-found') {
+  <da-notice tone="warning" i18n>The quote isn't on this page. Look for it yourself.</da-notice>
+}
+<div
+  #sheet
+  class="pdf-sheet"
+  role="region"
+  tabindex="0"
+  attr.aria-label="Page {{ page() }} of {{ pageCount() }}"
+  i18n-aria-label
+>
+  <div class="pdf-paper">
+    <canvas #canvas aria-hidden="true"></canvas>
+    <div #textLayer class="pdf-text"></div>
+  </div>
+</div>
+@if (pageCount() > 1) {
+  <nav class="pdf-pages" aria-label="Pages" i18n-aria-label>
+    <button
+      type="button"
+      daButton
+      variant="quiet"
+      [disabled]="page() <= 1"
+      (click)="page.set(page() - 1)"
+      i18n
+    >
+      Previous
+    </button>
+    <span role="status" i18n>Page {{ page() }} of {{ pageCount() }}</span>
+    <button
+      type="button"
+      daButton
+      variant="quiet"
+      [disabled]="page() >= pageCount()"
+      (click)="page.set(page() + 1)"
+      i18n
+    >
+      Next
+    </button>
+  </nav>
+}
